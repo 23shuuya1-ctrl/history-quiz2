@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>歴史クイズ（縄文〜平安）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: "Rounded Mplus 1c", sans-serif;
+      background: linear-gradient(#fff0f5, #ffe4e1);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    header {
+      background: linear-gradient(to right, #ff9a9e, #fad0c4);
+      color: white;
+      padding: 30px;
+      font-size: 2em;
+      text-shadow: 1px 1px 2px #ff6f91;
+    }
+    .controls {
+      margin: 20px 0;
+    }
+    select, button {
+      font-size: 1.1em;
+      padding: 10px 20px;
+      margin: 0 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    #startBtn {
+      background-color: #ffb6c1;
+      color: white;
+    }
+    #startBtn:hover {
+      background-color: #ff90ac;
+    }
+    .quiz-box {
+      display: none;
+      margin: 20px auto;
+      background: #fff0f5;
+      border: 3px dashed #ffa3b1;
+      border-radius: 20px;
+      padding: 25px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 6px 12px rgba(255,192,203,0.3);
+    }
+    .question {
+      font-size: 1.3em;
+      margin-bottom: 20px;
+    }
+    .choices button {
+      display: block;
+      width: 80%;
+      max-width: 400px;
+      margin: 10px auto;
+      padding: 15px;
+      background-color: #ffb6c1;
+      color: #fff;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 15px;
+      box-shadow: 2px 4px 6px rgba(0,0,0,0.2);
+      transition: transform 0.2s, background-color 0.3s;
+    }
+    .choices button:hover {
+      background-color: #ff69b4;
+      transform: scale(1.05);
+    }
+    #result {
+      font-size: 1.2em;
+      margin-top: 15px;
+      min-height: 1.5em;
+      color: #e91e63;
+    }
+    #scoreSection {
+      display: none;
+      font-size: 1.2em;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>歴史クイズ★縄文〜平安時代</header>
+  <div class="controls">
+    <label>難易度：
+      <select id="difficulty">
+        <option value="easy">かんたん</option>
+        <option value="normal">ふつう</option>
+        <option value="hard">むずかしい</option>
+      </select>
+    </label>
+    <button id="startBtn">スタート</button>
+  </div>
+  <div class="quiz-box" id="quizBox">
+    <div class="question" id="question"></div>
+    <div class="choices" id="choices"></div>
+    <div id="result"></div>
+  </div>
+  <div id="scoreSection">あなたのスコア：<span id="score"></span> / 10</div>
+  <script>
+    const quizData = {
+      easy: [
+        {question:"縄文時代に使われた土器の名前は？", choices:["弥生土器","縄文土器","古墳土器","平安土器"], answer:1},
+        {question:"縄文時代の特徴的な生活は？", choices:["狩りや採集中心","農耕中心","工業中心","貿易中心"], answer:0},
+        {question:"縄文人の住居は？", choices:["高床式","竪穴住居","木造二階建て","アパート"], answer:1},
+        {question:"縄文時代に使われた道具は？", choices:["鉄の剣","青銅器","石器","パソコン"], answer:2},
+        {question:"縄文時代は今から何年前？", choices:["100年前","1万年前","100万年前","江戸時代"], answer:1},
+        {question:"縄文人の装飾品は？", choices:["ビーズ","勾玉","土偶","金の指輪"], answer:2},
+        {question:"縄文人の主食は？", choices:["米","魚や木の実","パン","ピザ"], answer:1},
+        {question:"火焔型土器はどの時代？", choices:["縄文時代","弥生時代","古墳時代","平安時代"], answer:0},
+        {question:"貝塚は何を捨てた場所？", choices:["山","川","貝殻","木"], answer:2},
+        {question:"縄文時代の住まいの場所は？", choices:["海の中","地下室","森の中","高層ビル"], answer:2}
+      ],
+      normal: [
+        {question:"弥生時代の代表的な農業は？", choices:["狩り","米作り","漁業","牧畜"], answer:1},
+        {question:"弥生土器の特徴は？", choices:["厚く重い","薄くてかたい","金属製","ガラス製"], answer:1},
+        {question:"弥生集落の特徴は？", choices:["山上","平地に環濠","洞窟","川中"], answer:1},
+        {question:"邪馬台国の女王は？", choices:["卑弥呼","推古天皇","紫式部","清少納言"], answer:0},
+        {question:"邪馬台国が載る書物は？", choices:["魏志倭人伝","論語","史記","漢書"], answer:0},
+        {question:"前方後円墳は何時代？", choices:["古墳時代","縄文時代","弥生時代","平安時代"], answer:0},
+        {question:"古墳上の人形は？", choices:["やぐら","埴輪","灯籠","仏像"], answer:1},
+        {question:"大和朝廷の時代は？", choices:["古墳時代","奈良時代","平安時代","鎌倉時代"], answer:0},
+        {question:"古墳時代の金属器は？", choices:["鉄器","青銅器","銅鏡","銀器"], answer:0},
+        {question:"古墳時代の信仰は？", choices:["仏教","神道","キリスト教","イスラム教"], answer:1}
+      ],
+      hard: [
+        {question:"十七条の憲法を定めた人物は？", choices:["聖徳太子","聖武天皇","藤原道長","空海"], answer:0},
+        {question:"遣隋使として送られたのは？", choices:["小野妹子","空海","徳川家康","紫式部"], answer:0},
+        {question:"東大寺の大仏がある都は？", choices:["奈良","京都","東京","大阪"], answer:0},
+        {question:"日本最初の歴史書は？", choices:["古事記","源氏物語","万葉集","日本書紀"], answer:0},
+        {question:"国風文化の代表は？", choices:["源氏物語","万葉集","方丈記","枕草子"], answer:0},
+        {question:"枕草子の作者は？", choices:["清少納言","紫式部","和泉式部","与謝野晶子"], answer:0},
+        {question:"源氏物語の作者は？", choices:["紫式部","清少納言","藤原道長","空海"], answer:0},
+        {question:"平安京ができたのは何年？", choices:["794年","710年","645年","1185年"], answer:0},
+        {question:"藤原道長が権力を握ったのは？", choices:["平安時代","奈良時代","鎌倉時代","室町時代"], answer:0},
+        {question:"天台宗を開いたのは？", choices:["最澄","空海","源頼朝","足利尊氏"], answer:0}
+      ]
+    };
+
+    const startBtn = document.getElementById('startBtn');
+    const diffSelect = document.getElementById('difficulty');
+    const quizBox = document.getElementById('quizBox');
+    const questionEl = document.getElementById('question');
+    const choicesEl = document.getElementById('choices');
+    const resultEl = document.getElementById('result');
+    const scoreSection = document.getElementById('scoreSection');
+    const scoreEl = document.getElementById('score');
+
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    startBtn.addEventListener('click', () => {
+      const lvl = diffSelect.value;
+      currentQuiz = shuffle([...quizData[lvl]]).slice(0, 10);
+      currentIndex = 0;
+      score = 0;
+      scoreEl.innerText = score;
+      resultEl.innerText = '';
+      scoreSection.style.display = 'none';
+      quizBox.style.display = 'block';
+      loadQuestion();
+    });
+
+    function loadQuestion() {
+      const q = currentQuiz[currentIndex];
+      questionEl.innerText = `Q${currentIndex+1}: ${q.question}`;
+      choicesEl.innerHTML = '';
+      resultEl.innerText = '';
+      q.choices.forEach((c,i) => {
+        const btn = document.createElement('button');
+        btn.innerText = c;
+        btn.addEventListener('click', () => checkAnswer(i));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(i) {
+      const q = currentQuiz[currentIndex];
+      if (i === q.answer) {
+        resultEl.innerText = '⭕ 正解！';
+        score++;
+      } else {
+        resultEl.innerText = `❌ 不正解…正解は「${q.choices[q.answer]}」`;
+      }
+      scoreEl.innerText = score;
+      currentIndex++;
+      setTimeout(() => {
+        if (currentIndex < currentQuiz.length) {
+          loadQuestion();
+        } else {
+          quizBox.style.display = 'none';
+          scoreSection.style.display = 'block';
+        }
+      }, 1000);
+    }
+
+    function shuffle(a) {
+      for (let i = a.length -1; i>0; i--) {
+        const j = Math.floor(Math.random()* (i+1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+  </script>
+</body>
+</html>
